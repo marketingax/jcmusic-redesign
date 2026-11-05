@@ -1,15 +1,5 @@
 {
-  "redirects": [
-    {
-      "source": "/((?!assets/|favicon[.]png$).+)",
-      "destination": "/",
-      "permanent": false
-    }
-  ],
   "rewrites": [
-    {
-      "source": "/(.*)",
-      "destination": "/index.html"
-    }
+    { "source": "/(.*)", "destination": "/index.html" }
   ]
 }
