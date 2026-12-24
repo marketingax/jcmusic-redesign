@@ -6,6 +6,36 @@
     <title>Private Piano Lessons | JC Music Institute</title>
     <link rel="icon" type="image/png" href="favicon.png">
     <link rel="stylesheet" href="style.css">
+<script>
+(function () {
+  // Google Analytics. Live site only, public pages only; addresses go out without their private query text.
+  var id = 'G-KG1001ZTPV', live = 'jcmusicenterprise.com', ok = /^[/](?!admin|portal|students[/].)/, last, loaded;
+  if (location.hostname.replace('www.', '') !== live) return;
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  function view() {
+    var path = location.pathname, keep = [];
+    if (path === last || !ok.test(path)) return;
+    new URLSearchParams(location.search).forEach(function (v, k) { if (/^(utm_[a-z]+|gclid|fbclid)$/.test(k)) keep.push(k + '=' + encodeURIComponent(v)); });
+    var page = { page_location: location.origin + path + (keep.length ? '?' + keep.join('&') : ''), page_title: document.title, page_referrer: last ? location.origin + last : document.referrer.indexOf(location.origin) === 0 ? location.origin + '/' : document.referrer.split('?')[0] };
+    last = path;
+    gtag('set', page);
+    if (loaded) gtag('event', 'page_view', page);
+    else { // Google counts the first page itself as soon as it is set up
+      loaded = true;
+      gtag('js', new Date());
+      gtag('config', id, { allow_google_signals: false, allow_ad_personalization_signals: false });
+      var s = document.createElement('script');
+      s.async = true; s.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+      document.head.appendChild(s);
+    }
+  }
+  var push = history.pushState;
+  history.pushState = function () { var r = push.apply(this, arguments); setTimeout(view, 50); return r; };
+  addEventListener('popstate', function () { setTimeout(view, 50); });
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', view); else view();
+})();
+</script>
 </head>
 <body>
 
