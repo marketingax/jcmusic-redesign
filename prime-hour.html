@@ -142,24 +142,24 @@
     </section>
 
     <!-- Donations Section -->
-    <!--
-        STRIPE SETUP:
-        Replace each href below with a Stripe Payment Link from Jerry's dashboard.
-        Stripe Dashboard → Payment Links → New → product "Prime Hour Donation" → set amount → copy URL.
-        For "Donate Now" create a Payment Link with "Let customers choose what they pay".
-    -->
+    <!-- The form lives in JC Music's MAX account (Sites > Forms > Prime Hour Donation) and pays into Jerry's own Stripe. -->
     <section class="donate-section" id="donate">
         <div class="container">
             <h2>Support the <span class="gold-text">PRIME Hour</span> Mission</h2>
             <p class="lead">The Prime Hour is becoming a registered nonprofit — bringing the joy and healing power of music to seniors, including those facing Alzheimer's and dementia. Your gift funds free sessions at facilities that cannot otherwise afford them.</p>
-            <div class="donate-amounts">
-                <a href="https://buy.stripe.com/REPLACE_25" target="_blank" rel="noopener" class="donate-amount">$25</a>
-                <a href="https://buy.stripe.com/REPLACE_50" target="_blank" rel="noopener" class="donate-amount">$50</a>
-                <a href="https://buy.stripe.com/REPLACE_100" target="_blank" rel="noopener" class="donate-amount featured">$100</a>
-                <a href="https://buy.stripe.com/REPLACE_250" target="_blank" rel="noopener" class="donate-amount">$250</a>
-                <a href="https://buy.stripe.com/REPLACE_500" target="_blank" rel="noopener" class="donate-amount">$500</a>
+            <div class="donate-form">
+                <iframe
+                    src="https://api.leadconnectorhq.com/widget/form/DVeSXWK7gC1MYmehMtDN"
+                    id="inline-DVeSXWK7gC1MYmehMtDN"
+                    title="Prime Hour donation form"
+                    data-layout="{'id':'INLINE'}"
+                    data-form-id="DVeSXWK7gC1MYmehMtDN"
+                    data-form-name="Prime Hour Donation"
+                    data-height="620"
+                    allow="payment"></iframe>
             </div>
-            <a href="https://buy.stripe.com/REPLACE_CUSTOM" target="_blank" rel="noopener" class="btn btn-primary">Donate a Custom Amount</a>
+            <p class="donate-help">Trouble with the form? Call (609) 380-9264 or <a href="https://api.leadconnectorhq.com/widget/form/DVeSXWK7gC1MYmehMtDN" target="_blank" rel="noopener">open it in a new tab</a>.</p>
+            <script src="https://link.msgsndr.com/js/form_embed.js" defer></script>
             <p class="nonprofit-note">501(c)(3) status pending. Donations may be tax-deductible once approved.</p>
         </div>
     </section>

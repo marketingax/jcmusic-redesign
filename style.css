@@ -1053,6 +1053,18 @@ footer {
     color: var(--black);
 }
 
+.donate-form {
+    max-width: 600px;
+    margin: 0 auto;
+    background: #fff;
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+    overflow: hidden;
+}
+.donate-form iframe { display: block; width: 100%; height: 620px; border: 0; }
+.donate-help { margin-top: 20px; font-size: 0.95rem; color: var(--text-dim); }
+.donate-help a { color: var(--gold); }
+
 .nonprofit-note {
     margin-top: 30px;
     font-size: 0.9rem;
