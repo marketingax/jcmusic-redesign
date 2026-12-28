@@ -77,3 +77,15 @@ test('a broken cookie is a logged-out visitor, not a crash', async () => {
   fake(() => ({}));
   assert.equal((await run('../api/portal/me', { headers: { cookie: 'x=%E0%A4%A; jc_portal=1' } })).code, 401);
 });
+test('recording a payment: no answer never says to try again', async () => {
+  const cookie = `jc_session=${ghl.createSession()}`;
+  const body = { contactId: 'c1', name: 'Al 1 Month', amount: 200, method: 'cash' };
+  for (const [stuck, words] of [[/\/invoices\/$/, /may already exist/], [/record-payment/, /Do not enter it again/]]) {
+    fake((u, i) => (i.method === 'POST' && stuck.test(u) ? 'hang' : { body: { contact, _id: 'i1' } }));
+    const r = await run('../api/admin/record-payment', { headers: { cookie }, body });
+    assert.equal(r.code, 504, JSON.stringify(r.body));
+    assert.match(r.body.error, words);
+    assert.ok(!r.body.detail);
+    assert.equal(calls.filter((c) => stuck.test(c.url)).length, 1);
+  }
+});

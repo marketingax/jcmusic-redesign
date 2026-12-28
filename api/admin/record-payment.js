@@ -108,6 +108,10 @@ module.exports = async (req, res) => {
     version: GHL_VERSIONS.invoices,
     body: invoicePayload,
   });
+  if (invRes.status === 504) {
+    // No answer is not a refusal: the invoice may exist, and trying again would make a second one.
+    return res.status(504).json({ error: 'No answer from the billing system. The invoice may already exist. Check this client\'s invoices before trying again.' });
+  }
   if (!invRes.ok) {
     return res.status(invRes.status).json({ error: 'invoice create failed', detail: invRes.data });
   }
@@ -137,9 +141,11 @@ module.exports = async (req, res) => {
     // Invoice was created but payment recording failed — surface both pieces of
     // info so Jerry can finish the job manually in GHL if needed.
     return res.status(payRes.status).json({
-      error: 'invoice created but payment recording failed — go to GHL and mark this invoice paid manually',
+      error: payRes.status === 504
+        ? 'Invoice created, but no answer on the payment. Do not enter it again. Open the invoice in GHL and mark it paid only if it still shows unpaid.'
+        : 'invoice created but payment recording failed — go to GHL and mark this invoice paid manually',
       invoiceId,
-      detail: payRes.data,
+      detail: payRes.status === 504 ? undefined : payRes.data,
     });
   }
 
