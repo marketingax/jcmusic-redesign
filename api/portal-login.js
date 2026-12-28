@@ -1,5 +1,5 @@
 'use strict';
-const { ghlFetch, LOCATION_ID, createMagicToken } = require('../lib/ghl');
+const { ghlFetch, LOCATION_ID, createMagicToken, tooMany, clientIp } = require('../lib/ghl');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
@@ -18,12 +18,17 @@ module.exports = async (req, res) => {
     return res.status(400).json({ error: 'Please enter a valid email address.' });
   }
 
+  if (tooMany(`portal:${clientIp(req)}`, 8, 10 * 60000) || tooMany(`portal:${email}`, 4, 10 * 60000)) {
+    return res.status(429).json({ error: 'Too many requests. Please try again in a few minutes.' });
+  }
+  // Told apart from "not on file": the student is left waiting for an email that never comes.
+  const down = { error: 'We could not send your login link right now. Please try again in a few minutes.' };
+
   const r = await ghlFetch(
     `/contacts/?locationId=${LOCATION_ID()}&query=${encodeURIComponent(email)}&limit=25`
   );
-  const contact = r.ok
-    ? (r.data.contacts || []).find((c) => String(c.email || '').toLowerCase() === email)
-    : null;
+  if (!r.ok) return res.status(503).json(down);
+  const contact = (r.data.contacts || []).find((c) => String(c.email || '').toLowerCase() === email);
 
   if (!contact) {
     return res.status(200).json(neutral);
@@ -33,7 +38,7 @@ module.exports = async (req, res) => {
   const proto = (req.headers['x-forwarded-proto'] || 'https').split(',')[0];
   const host = req.headers.host;
   const link = `${proto}://${host}/api/portal-verify?token=${encodeURIComponent(token)}`;
-  const name = contact.firstName || 'there';
+  const name = String(contact.firstName || 'there').replace(/[&<>"']/g, (ch) => `&#${ch.charCodeAt(0)};`);
 
   const html = `
     <div style="font-family:Arial,sans-serif;background:#0A0A0A;color:#F5F5F5;padding:32px;border-radius:12px;max-width:480px;margin:0 auto;">
@@ -45,7 +50,7 @@ module.exports = async (req, res) => {
       <p style="font-size:12px;color:#A0A0A0;">If you didn't request this, you can ignore this email.</p>
     </div>`;
 
-  await ghlFetch('/conversations/messages', {
+  const sent = await ghlFetch('/conversations/messages', {
     method: 'POST',
     body: {
       type: 'Email',
@@ -55,5 +60,9 @@ module.exports = async (req, res) => {
     },
   });
 
+  if (!sent.ok) {
+    console.error('[portal-login] login email not sent', sent.status);
+    return res.status(503).json(down);
+  }
   return res.status(200).json(neutral);
 };

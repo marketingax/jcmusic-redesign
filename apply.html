@@ -267,7 +267,8 @@
                     body: JSON.stringify({
                         action: 'submit_application',
                         data: data
-                    })
+                    }),
+                    signal: AbortSignal.timeout(30000)
                 });
 
                 const result = await response.json();
@@ -277,7 +278,7 @@
                     localStorage.setItem('jcmusic_email', data.parent_email || '');
                     window.location.href = 'onboarding.html';
                 } else {
-                    alert('Error: ' + result.error);
+                    alert('Submission failed. Please try again.');
                 }
             } catch (err) {
                 alert('Submission failed. Please try again.');

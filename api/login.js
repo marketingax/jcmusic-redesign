@@ -1,5 +1,5 @@
 'use strict';
-const { createSession } = require('../lib/ghl');
+const { createSession, safeEq, tooMany, clientIp } = require('../lib/ghl');
 
 module.exports = async (req, res) => {
   if (req.method !== 'POST') {
@@ -9,13 +9,17 @@ module.exports = async (req, res) => {
     return res.status(500).json({ error: 'ADMIN_PASSWORD not configured' });
   }
 
+  if (tooMany(`login:${clientIp(req)}`, 10, 5 * 60000)) {
+    return res.status(429).json({ error: 'Too many attempts. Try again in a few minutes.' });
+  }
+
   let body = req.body;
   if (typeof body === 'string') {
     try { body = JSON.parse(body); } catch { body = {}; }
   }
   body = body || {};
 
-  if (body.password !== process.env.ADMIN_PASSWORD) {
+  if (!safeEq(body.password, process.env.ADMIN_PASSWORD)) {
     return res.status(401).json({ error: 'Invalid password' });
   }
 

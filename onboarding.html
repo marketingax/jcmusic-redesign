@@ -220,7 +220,8 @@
                             applicationId: applicationId,
                             email: email
                         }
-                    })
+                    }),
+                    signal: AbortSignal.timeout(30000)
                 });
 
                 const result = await response.json();

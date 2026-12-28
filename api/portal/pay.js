@@ -21,12 +21,12 @@ module.exports = async (req, res) => {
 
   // Verify the invoice belongs to THIS contact before doing anything.
   const inv = await ghlFetch(
-    `/invoices/${invoiceId}?altId=${loc}&altType=location`,
+    `/invoices/${encodeURIComponent(invoiceId)}?altId=${loc}&altType=location`,
     { version: GHL_VERSIONS.invoices }
   );
   if (!inv.ok) return res.status(inv.status).json(inv.data);
   const invoice = inv.data || {};
-  if (invoice.contactDetails && invoice.contactDetails.id !== contactId) {
+  if (!invoice.contactDetails || invoice.contactDetails.id !== contactId) {
     return res.status(403).json({ error: 'forbidden' });
   }
 
@@ -41,7 +41,7 @@ module.exports = async (req, res) => {
 
   let emailed = false;
   if (alsoEmail) {
-    const send = await ghlFetch(`/invoices/${invoiceId}/send`, {
+    const send = await ghlFetch(`/invoices/${encodeURIComponent(invoiceId)}/send`, {
       method: 'POST',
       version: GHL_VERSIONS.invoices,
       body: { altId: loc, altType: 'location', action: 'email', liveMode: true },
@@ -55,6 +55,8 @@ module.exports = async (req, res) => {
     emailed,
     message: emailed
       ? 'Invoice emailed and ready to pay.'
+      : alsoEmail
+        ? 'The email did not send. Use Pay Now instead.'
       : hostedUrl
         ? 'Opening secure payment page…'
         : 'Could not generate a payment link.',

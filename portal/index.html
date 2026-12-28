@@ -329,7 +329,8 @@ function wireInvoiceButtons(){
     btn.disabled=true; btn.textContent='Sending…';
     try{
       const d=await api('/api/portal/pay',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({invoiceId:btn.dataset.email,email:true})});
-      toast(d.message||'Sent.'); btn.textContent='Sent ✓';
+      toast(d.message||'Sent.');
+      if(d.emailed) btn.textContent='Sent ✓'; else { btn.disabled=false; btn.textContent='Email Link'; }
     }catch(err){ toast(err.message||'Error.'); btn.disabled=false; btn.textContent='Email Link'; }
   }));
 }

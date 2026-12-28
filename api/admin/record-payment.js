@@ -43,6 +43,8 @@ module.exports = async (req, res) => {
   if (!name)      return res.status(400).json({ error: 'invoice name required (e.g. "Jesiah White 1 Month")' });
   if (!(amount > 0)) return res.status(400).json({ error: 'amount must be > 0' });
 
+  if (Number.isNaN(paidAtRaw.getTime())) return res.status(400).json({ error: 'payment date is not valid' });
+
   const method = METHOD_MAP[methodKey] || METHOD_MAP.other;
   const loc = LOCATION_ID();
   const ymd = (d) => d.toISOString().slice(0, 10);
@@ -54,7 +56,10 @@ module.exports = async (req, res) => {
 
   // 2) Create the invoice.
   // GHL requires both `businessDetails` and `items` (NOT `invoiceItems`) on create.
-  const issueDate = ymd(paidAtRaw);
+  // With no date typed, use today in New Jersey (UTC is already tomorrow in the evening).
+  const issueDate = body.paidAt
+    ? ymd(paidAtRaw)
+    : new Intl.DateTimeFormat('en-CA', { timeZone: 'America/New_York' }).format(paidAtRaw);
   const invoicePayload = {
     altId: loc,
     altType: 'location',
