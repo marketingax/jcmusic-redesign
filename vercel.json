@@ -1,0 +1,5 @@
+{
+  "functions": {
+    "api/apply.js": { "maxDuration": 30 }
+  }
+}

@@ -138,6 +138,10 @@
     <section class="content-section">
         <div class="container">
             <form class="application-form" id="appForm">
+                <!-- Trap for bots: people never see or reach this. -->
+                <div aria-hidden="true" style="position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden;">
+                    <label>Leave this empty <input type="text" name="jc_extra" tabindex="-1" autocomplete="off"></label>
+                </div>
                 <div class="form-section-title">Parent / Guardian Information (If applicable)</div>
                 <div class="grid-2">
                     <div class="form-group">
@@ -248,10 +252,18 @@
     </section>
 
     <script>
-        const EDGE_FUNCTION_URL = 'https://jftonyjcndrmixnlvdvy.supabase.co/functions/v1/jcmusic-onboarding';
+        // One id per visit: trying again can never save the same application twice.
+        const applicationId = '10000000-1000-4000-8000-100000000000'.replace(/[018]/g, (c) =>
+            (+c ^ crypto.getRandomValues(new Uint8Array(1))[0] & 15 >> +c / 4).toString(16));
+        const openedAt = performance.now();
+        let sending = false;
 
         document.getElementById('appForm').addEventListener('submit', async (e) => {
             e.preventDefault();
+            if (sending) return;
+            sending = true;
+            const button = e.target.querySelector('[type="submit"]');
+            button.disabled = true;
             document.getElementById('loading').style.display = 'flex';
 
             const formData = new FormData(e.target);
@@ -259,13 +271,17 @@
             
             // Handle multiple checkboxes for principal
             data.principal = Array.from(formData.getAll('principal'));
+            const trap = data.jc_extra;
+            delete data.jc_extra;
 
             try {
-                const response = await fetch(EDGE_FUNCTION_URL, {
+                const response = await fetch('/api/apply', {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({
-                        action: 'submit_application',
+                        id: applicationId,
+                        elapsedMs: Math.round(performance.now() - openedAt),
+                        trap: trap,
                         data: data
                     }),
                     signal: AbortSignal.timeout(30000)
@@ -278,11 +294,13 @@
                     localStorage.setItem('jcmusic_email', data.parent_email || '');
                     window.location.href = 'onboarding.html';
                 } else {
-                    alert('Submission failed. Please try again.');
+                    alert(result.error || 'Submission failed. Please try again.');
                 }
             } catch (err) {
                 alert('Submission failed. Please try again.');
             } finally {
+                sending = false;
+                button.disabled = false;
                 document.getElementById('loading').style.display = 'none';
             }
         });
